@@ -1,2 +1,39 @@
 [browser]
 gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#c8303a"
+backgroundColor = "#0a0a0c"
+secondaryBackgroundColor = "#121315"
+textColor = "#faf8f9"
+linkColor = "#e5e5e4"
+linkUnderline = true
+borderColor = "#222325"
+codeBackgroundColor = "#121315"
+codeTextColor = "#e5e5e4"
+redColor = "#c8303a"
+redBackgroundColor = "#2a1216"
+redTextColor = "#ffd5d8"
+orangeColor = "#d97706"
+orangeBackgroundColor = "#3d2812"
+orangeTextColor = "#fde68a"
+greenColor = "#2ea060"
+greenBackgroundColor = "#11251c"
+greenTextColor = "#d6fbe5"
+font = "'Host Grotesk':https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap"
+headingFont = "'Host Grotesk':https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap"
+baseFontSize = 16
+baseFontWeight = 400
+headingFontSizes = ["3rem", "2.125rem", "1.375rem", "1.125rem", "1rem", "0.875rem"]
+headingFontWeights = [500, 500, 500, 500, 500, 500]
+metricValueFontSize = "2rem"
+metricValueFontWeight = 600
+baseRadius = "0px"
+buttonRadius = "0px"
+showWidgetBorder = true
+paddingTop = "2.5rem"
+paddingBottom = "3.5rem"
+dataframeBorderColor = "#222325"
+dataframeHeaderBackgroundColor = "#121315"
+dataframeHeaderTextColor = "#faf8f9"
