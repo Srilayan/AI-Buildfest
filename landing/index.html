@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GuardHire AI — Fraudulent Job &amp; Internship Detector</title>
+  <meta
+    name="description"
+    content="GuardHire AI pairs a calibrated TF-IDF + LinearSVC model with five real-time red-flag detectors to score internship and WhatsApp recruitment scams in seconds."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- 1. SITE HEADER -->
+  <header class="site-header" id="top">
+    <div class="header-brand-row">
+      <div class="container header-brand-inner">
+        <a class="brand-lockup" href="#top" aria-label="GuardHire AI home">
+          <svg
+            class="brand-mark"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 2L4 5.2V11.8C4 16.9 7.4 21.1 12 22.5C16.6 21.1 20 16.9 20 11.8V5.2L12 2Z"
+              stroke="currentColor"
+              stroke-width="1.75"
+            />
+            <path
+              d="M9 12.2L11.2 14.4L15.5 9.8"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="square"
+            />
+          </svg>
+          <span class="brand-name">GuardHire AI</span>
+        </a>
+
+        <div class="brand-meta">
+          <span class="brand-release">v1.0 &middot; Open-Source ML Scam Detector</span>
+          <a
+            class="meta-link"
+            href="https://github.com/Srilayan/AI-Buildfest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-nav-row">
+      <div class="container header-nav-inner">
+        <button
+          type="button"
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="nav-toggle-label">Menu</span>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2 4.5H16M2 9H16M2 13.5H16" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#comparison">Comparison</a></li>
+            <li><a href="#download">Download</a></li>
+            <li><a href="#blog">Blog</a></li>
+          </ul>
+
+          <div class="nav-actions">
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/Srilayan/AI-Buildfest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Source
+            </a>
+            <a class="btn btn-primary" href="#download">Launch App</a>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 2. HERO -->
+    <section class="band hero-band" aria-labelledby="hero-heading">
+      <div class="container hero-container">
+        <div class="hero-copy-block">
+          <p class="trust-caption">
+            Trained on 17,880+ job postings &amp; local Indian scam signals
+          </p>
+
+          <h1 class="hero-headline" id="hero-heading">
+            Spot fraudulent job offers<br />
+            before you ever reply
+          </h1>
+
+          <p class="hero-subcopy">
+            GuardHire AI combines a calibrated TF-IDF + LinearSVC model with five real-time
+            red-flag detectors to score internship and WhatsApp recruitment scams in seconds.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#download">Launch GuardHire AI</a>
+            <a class="btn btn-secondary" href="#comparison">Explore Comparison</a>
+          </div>
+
+          <div class="install-bar" role="region" aria-label="Quick install and run command">
+            <code class="install-code" id="hero-install-cmd">
+              pip install -r requirements.txt &amp;&amp; streamlit run app.py
+            </code>
+            <button
+              type="button"
+              class="copy-btn"
+              data-copy-target="hero-install-cmd"
+              aria-label="Copy install command"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="5" y="5" width="9" height="9" stroke="currentColor" stroke-width="1.35" />
+                <path d="M3 11H2V2H11V3" stroke="currentColor" stroke-width="1.35" />
+              </svg>
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+
+          <dl class="hero-metrics" aria-label="Verified model evaluation metrics">
+            <div class="metric-item">
+              <dt>ROC-AUC Score</dt>
+              <dd>0.9753</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Test Accuracy</dt>
+              <dd>99.0%</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Red-Flag Rules</dt>
+              <dd>5</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual-wrap">
+          <div class="crimson-glow hero-glow" aria-hidden="true"></div>
+
+          <figure class="browser-frame hero-browser">
+            <div class="browser-chrome">
+              <div class="browser-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="browser-address">guardhire.ai/app</div>
+              <div class="browser-tabs" role="tablist" aria-label="Sample preview states">
+                <button
+                  type="button"
+                  class="sample-tab is-active"
+                  role="tab"
+                  aria-selected="true"
+                  data-sample="fake"
+                >
+                  Fake Sample
+                </button>
+                <button
+                  type="button"
+                  class="sample-tab"
+                  role="tab"
+                  aria-selected="false"
+                  data-sample="genuine"
+                >
+                  Genuine Sample
+                </button>
+              </div>
+            </div>
+
+            <div class="product-canvas" id="hero-product-ui">
+              <div class="product-header">
+                <span class="product-title">GuardHire AI: Fraudulent Job &amp; Internship Detector</span>
+                <span class="product-badge" id="preview-status-badge">Active Model: LinearSVC</span>
+              </div>
+
+              <div class="product-input-box" id="preview-input-text">
+                Urgent Hiring! Work from home Data Entry Internship. Earn ₹3,500 daily with no
+                experience needed. Contact HR on WhatsApp +91-9876543210 or email
+                hr.hiring2026@gmail.com. Refundable registration fee of ₹499 required for ID
+                creation.
+              </div>
+
+              <div class="product-metric-grid">
+                <div class="product-metric-card">
+                  <span class="pm-label">Overall Fraud Risk</span>
+                  <span class="pm-value is-danger" id="preview-risk-score">99.0%</span>
+                </div>
+                <div class="product-metric-card">
+                  <span class="pm-label">Risk Classification</span>
+                  <span class="pm-pill is-danger" id="preview-risk-level">HIGH RISK</span>
+                </div>
+                <div class="product-metric-card">
+                  <span class="pm-label">Trained AI Model Confidence</span>
+                  <span class="pm-value" id="preview-ml-conf">99.8%</span>
+                </div>
+              </div>
+
+              <div class="product-alerts" id="preview-alerts">
+                <div class="alert-strip is-danger">
+                  <strong>Upfront Payment / Fee Request</strong>
+                  <span>Found keywords: <code>registration fee</code></span>
+                </div>
+                <div class="alert-strip is-danger">
+                  <strong>Unverified Messaging App Recruitment</strong>
+                  <span>Found keywords: <code>whatsapp</code></span>
+                </div>
+                <div class="alert-strip is-danger">
+                  <strong>Unrealistic Salary / Easy Money Claims</strong>
+                  <span>Found keywords: <code>no experience needed</code></span>
+                </div>
+                <div class="alert-strip is-danger">
+                  <strong>Free / Non-Corporate Recruiter Email</strong>
+                  <span>Found keywords: <code>@gmail.com</code></span>
+                </div>
+              </div>
+
+              <div class="product-keywords-box" id="preview-keywords-box">
+                <span class="pk-label">Suspicious Words Flagged by Trained Model</span>
+                <div class="pk-chips" id="preview-keywords">
+                  <span>earn</span>
+                  <span>daily</span>
+                  <span>entry</span>
+                  <span>whatsapp</span>
+                  <span>needed</span>
+                  <span>email</span>
+                </div>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. COMPARISON -->
+    <section class="band comparison-band" id="comparison" aria-labelledby="comparison-heading">
+      <div class="container">
+        <header class="section-head">
+          <p class="section-eyebrow">Side-by-Side Comparison</p>
+          <h2 class="section-title" id="comparison-heading">
+            Why hybrid ML + rule checks outperform manual screening
+          </h2>
+        </header>
+
+        <div class="comparison-grid">
+          <article class="surface-card comparison-card is-primary-col">
+            <div class="card-head">
+              <h3>GuardHire AI</h3>
+              <span class="card-tag">Calibrated ML + 5 Regex Rules</span>
+            </div>
+            <ul class="comparison-list">
+              <li>
+                <span class="row-label">Scoring Engine</span>
+                <span class="row-value">TF-IDF (15,000 n-grams) + Calibrated LinearSVC</span>
+              </li>
+              <li>
+                <span class="row-label">Indian Scam Patterns</span>
+                <span class="row-value">15x weighted WhatsApp, Telegram &amp; fee samples</span>
+              </li>
+              <li>
+                <span class="row-label">Upfront Fee Detection</span>
+                <span class="row-value">Flags registration charges, deposits &amp; ₹ fee traps</span>
+              </li>
+              <li>
+                <span class="row-label">Document &amp; Email Safety</span>
+                <span class="row-value">Detects Aadhaar/PAN asks &amp; personal Gmail recruiters</span>
+              </li>
+              <li>
+                <span class="row-label">Explainability</span>
+                <span class="row-value">Surfaces triggered rules &amp; top SVM keyword weights</span>
+              </li>
+              <li>
+                <span class="row-label">Evaluation Accuracy</span>
+                <span class="row-value">0.9753 ROC-AUC &amp; 99.0% accuracy on 3,612 test rows</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="surface-card comparison-card">
+            <div class="card-head">
+              <h3>Manual / Keyword-Only Checks</h3>
+              <span class="card-tag">Ad-Hoc Student Screening</span>
+            </div>
+            <ul class="comparison-list">
+              <li>
+                <span class="row-label">Scoring Engine</span>
+                <span class="row-value">Subjective reading or brittle single-word filters</span>
+              </li>
+              <li>
+                <span class="row-label">Indian Scam Patterns</span>
+                <span class="row-value">Misses regional stipend &amp; ID-card fee phrasing</span>
+              </li>
+              <li>
+                <span class="row-label">Upfront Fee Detection</span>
+                <span class="row-value">Often buried inside long WhatsApp forwards</span>
+              </li>
+              <li>
+                <span class="row-label">Document &amp; Email Safety</span>
+                <span class="row-value">Lookalike Gmail recruiter addresses go unnoticed</span>
+              </li>
+              <li>
+                <span class="row-label">Explainability</span>
+                <span class="row-value">No quantified risk percentage or keyword breakdown</span>
+              </li>
+              <li>
+                <span class="row-label">Evaluation Accuracy</span>
+                <span class="row-value">Inconsistent across urgent or polished scam templates</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <p class="comparison-note">
+          Note: GuardHire AI combines 75% calibrated ML probability with up to +45% rule boost (capped
+          at 99.0%) so subtle corporate fraud and explicit Indian fee scams are both caught reliably.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. LOGO CLOUD -->
+    <section class="band logo-band" aria-labelledby="stack-heading">
+      <div class="container">
+        <h2 class="sr-only" id="stack-heading">Core technology stack and training dataset</h2>
+
+        <div class="logo-grid" role="list" aria-label="Technologies powering GuardHire AI">
+          <div class="logo-cell" role="listitem">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="6.5" height="6.5" stroke="currentColor" stroke-width="1.5" />
+              <rect x="11" y="11" width="6.5" height="6.5" stroke="currentColor" stroke-width="1.5" />
+              <path d="M9 5.5H14.5V11M5.5 9V14.5H11" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span>Python 3.13</span>
+          </div>
+
+          <div class="logo-cell" role="listitem">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="7" cy="12" r="4" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="13.5" cy="7.5" r="3.5" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span>scikit-learn</span>
+          </div>
+
+          <div class="logo-cell" role="listitem">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 13L10 5L17 13L10 16L3 13Z" stroke="currentColor" stroke-width="1.5" />
+              <path d="M10 5V16" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span>Streamlit</span>
+          </div>
+
+          <div class="logo-cell" role="listitem">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 3V17M9 3V12M14 8V17" stroke="currentColor" stroke-width="1.75" />
+            </svg>
+            <span>pandas</span>
+          </div>
+
+          <div class="logo-cell" role="listitem">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="3" y="4" width="14" height="12" stroke="currentColor" stroke-width="1.5" />
+              <path d="M3 8.5H17M8.5 8.5V16" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span>joblib</span>
+          </div>
+
+          <div class="logo-cell" role="listitem">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4 3V17M4 10L12 4M7.5 7.5L14 17" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span>Kaggle Dataset</span>
+          </div>
+        </div>
+
+        <p class="logo-caption">
+          Built on verified open-source Python tooling and trained on the 17,880-posting Kaggle
+          Employment Scam dataset enriched with Indian internship examples.
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. FEATURES -->
+    <section class="band features-band" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <header class="section-head">
+          <p class="section-eyebrow">Detection Architecture</p>
+          <h2 class="section-title" id="features-heading">
+            Three layers of fraud verification in every scan
+          </h2>
+        </header>
+
+        <div class="features-stack">
+          <!-- Row 1: Text Left, Browser Image Right -->
+          <article class="feature-row">
+            <div class="feature-copy">
+              <span class="feature-index">01 / Calibrated Classifier</span>
+              <h3>TF-IDF + LinearSVC probability scoring</h3>
+              <p>
+                Every posting is vectorized into 15,000 unigram and bigram features with English
+                stop-word filtering, then scored by a class-balanced <code>LinearSVC</code> wrapped
+                in <code>CalibratedClassifierCV</code> for calibrated fraud probabilities.
+              </p>
+              <ul class="feature-bullets">
+                <li>Achieves 0.9753 ROC-AUC on held-out evaluation splits</li>
+                <li>0.99 overall accuracy and 0.97 precision on fraudulent postings</li>
+                <li>Pre-compiled into lightweight <code>fraud_model.pkl</code> (1.2 MB)</li>
+              </ul>
+            </div>
+
+            <div class="feature-visual">
+              <div class="crimson-glow feature-glow" aria-hidden="true"></div>
+              <figure class="browser-frame feature-browser">
+                <div class="browser-chrome">
+                  <div class="browser-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="browser-address">guardhire.ai/pipeline</div>
+                </div>
+                <div class="feature-ui-panel">
+                  <div class="ui-panel-header">
+                    <span>Model Evaluation Report</span>
+                    <span class="ui-badge-neutral">3,612 Test Samples</span>
+                  </div>
+                  <div class="ui-score-row">
+                    <div class="ui-score-tile">
+                      <span>Class 0 (Genuine)</span>
+                      <strong>0.99 Precision / 1.00 Recall</strong>
+                    </div>
+                    <div class="ui-score-tile">
+                      <span>Class 1 (Fraud)</span>
+                      <strong>0.97 Precision / 0.86 F1</strong>
+                    </div>
+                  </div>
+                  <div class="ui-progress-block">
+                    <div class="ui-progress-label">
+                      <span>ROC-AUC Discrimination</span>
+                      <span>0.9753</span>
+                    </div>
+                    <div class="ui-progress-track">
+                      <div class="ui-progress-fill is-crimson" style="width: 97.5%"></div>
+                    </div>
+                  </div>
+                </div>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 2: Browser Image Left, Text Right -->
+          <article class="feature-row is-reversed">
+            <div class="feature-copy">
+              <span class="feature-index">02 / Pattern Rules</span>
+              <h3>Five India-specific scam red-flag detectors</h3>
+              <p>
+                Generic ML datasets often miss local WhatsApp and Telegram internship traps.
+                GuardHire AI runs five targeted regex checks in parallel and blends up to a 45%
+                rule boost into the final risk classification.
+              </p>
+              <ul class="feature-bullets">
+                <li>Upfront fees: registration charges, refundable deposits, ₹ payments</li>
+                <li>Unverified channels: WhatsApp, Telegram, Instagram DM, wa.me links</li>
+                <li>Identity &amp; email risks: Aadhaar/PAN asks and free Gmail/Yahoo addresses</li>
+              </ul>
+            </div>
+
+            <div class="feature-visual">
+              <div class="crimson-glow feature-glow" aria-hidden="true"></div>
+              <figure class="browser-frame feature-browser">
+                <div class="browser-chrome">
+                  <div class="browser-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="browser-address">guardhire.ai/rules</div>
+                </div>
+                <div class="feature-ui-panel">
+                  <div class="ui-panel-header">
+                    <span>RED_FLAG_PATTERNS (5 Active)</span>
+                    <span class="ui-badge-danger">+0.15 Boost / Match</span>
+                  </div>
+                  <div class="ui-rule-list">
+                    <div class="ui-rule-row">
+                      <span>Upfront Payment / Fee Request</span>
+                      <code>registration fee</code>
+                    </div>
+                    <div class="ui-rule-row">
+                      <span>Unverified Messaging App Recruitment</span>
+                      <code>whatsapp / t.me</code>
+                    </div>
+                    <div class="ui-rule-row">
+                      <span>Sensitive Personal Document Request</span>
+                      <code>aadhaar / pan card</code>
+                    </div>
+                    <div class="ui-rule-row">
+                      <span>Free / Non-Corporate Recruiter Email</span>
+                      <code>@gmail.com</code>
+                    </div>
+                  </div>
+                </div>
+              </figure>
+            </div>
+          </article>
+
+          <!-- Row 3: Text Left, Browser Image Right -->
+          <article class="feature-row">
+            <div class="feature-copy">
+              <span class="feature-index">03 / Explainability</span>
+              <h3>Transparent keyword weights and instant presets</h3>
+              <p>
+                Instead of an opaque score, <code>analyzer.py</code> inspects the LinearSVC
+                coefficients stored in <code>feature_weights.pkl</code> to reveal the exact words
+                pushing a listing toward fraud alongside one-click sample comparisons.
+              </p>
+              <ul class="feature-bullets">
+                <li>Highlights top positive fraud-weight terms (&gt; 0.5 coefficient)</li>
+                <li>Separates HIGH (&ge; 65%), MEDIUM (&ge; 35%), and LOW RISK bands</li>
+                <li>Includes built-in Fake and Genuine Indian internship presets</li>
+              </ul>
+            </div>
+
+            <div class="feature-visual">
+              <div class="crimson-glow feature-glow" aria-hidden="true"></div>
+              <figure class="browser-frame feature-browser">
+                <div class="browser-chrome">
+                  <div class="browser-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <div class="browser-address">guardhire.ai/explain</div>
+                </div>
+                <div class="feature-ui-panel">
+                  <div class="ui-panel-header">
+                    <span>SVM Coefficient Attribution</span>
+                    <span class="ui-badge-safe">Genuine Sample: 1.0%</span>
+                  </div>
+                  <div class="ui-compare-bars">
+                    <div class="ui-bar-item">
+                      <span>earn / daily / whatsapp</span>
+                      <div class="ui-bar-track">
+                        <div class="ui-bar-fill is-danger" style="width: 92%"></div>
+                      </div>
+                      <span>HIGH RISK</span>
+                    </div>
+                    <div class="ui-bar-item">
+                      <span>zoho / python / official portal</span>
+                      <div class="ui-bar-track">
+                        <div class="ui-bar-fill is-safe" style="width: 8%"></div>
+                      </div>
+                      <span>LOW RISK</span>
+                    </div>
+                  </div>
+                </div>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DOWNLOAD -->
+    <section class="band download-band" id="download" aria-labelledby="download-heading">
+      <div class="container">
+        <div class="download-layout">
+          <div class="download-main">
+            <p class="section-eyebrow">Run or Deploy Anywhere</p>
+            <h2 class="section-title" id="download-heading">
+              Start GuardHire AI locally or publish to Streamlit Cloud
+            </h2>
+            <p class="download-desc">
+              Clone the repository, install the pinned dependencies matching Python 3.13, and
+              launch the interactive Streamlit web app in under a minute.
+            </p>
+
+            <div class="install-bar is-wide" role="region" aria-label="Full clone and run command">
+              <code class="install-code" id="download-install-cmd">
+                git clone https://github.com/Srilayan/AI-Buildfest.git &amp;&amp; cd AI-Buildfest &amp;&amp; pip install -r requirements.txt &amp;&amp; python -m streamlit run app.py
+              </code>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy-target="download-install-cmd"
+                aria-label="Copy full setup command"
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="5" y="5" width="9" height="9" stroke="currentColor" stroke-width="1.35" />
+                  <path d="M3 11H2V2H11V3" stroke="currentColor" stroke-width="1.35" />
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="platform-list" aria-label="Platform setup links">
+            <a
+              class="surface-card platform-link"
+              href="https://github.com/Srilayan/AI-Buildfest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div>
+                <strong>Windows (Python 3.13)</strong>
+                <span>Run with py -3.13 -m streamlit run app.py</span>
+              </div>
+              <span class="platform-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a
+              class="surface-card platform-link"
+              href="https://github.com/Srilayan/AI-Buildfest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div>
+                <strong>macOS / Linux</strong>
+                <span>Pinned requirements.txt for scikit-learn 1.10.0</span>
+              </div>
+              <span class="platform-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+
+            <a
+              class="surface-card platform-link"
+              href="https://share.streamlit.io"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div>
+                <strong>Streamlit Community Cloud</strong>
+                <span>Deploy Srilayan/AI-Buildfest (main / app.py)</span>
+              </div>
+              <span class="platform-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. BLOG INDEX -->
+    <section class="band blog-band" id="blog" aria-labelledby="blog-heading">
+      <div class="container">
+        <header class="section-head">
+          <p class="section-eyebrow">Engineering &amp; Safety Notes</p>
+          <h2 class="section-title" id="blog-heading">
+            How the model was trained and hardened against local scams
+          </h2>
+        </header>
+
+        <!-- Featured Post -->
+        <article class="surface-card featured-post">
+          <div class="featured-post-body">
+            <span class="post-meta">Featured Note &middot; Architecture</span>
+            <h3>Why Calibrated LinearSVC + Regex Rules Catch WhatsApp Internship Scams</h3>
+            <p>
+              Pure text classifiers calibrated on global job boards often underestimate regional
+              payment hooks like ₹499 registration fees or Aadhaar requests. Combining Platt-scaled
+              <code>LinearSVC</code> probabilities with deterministic pattern boosts keeps recall
+              sharp without sacrificing precision on real offers.
+            </p>
+            <button type="button" class="btn btn-secondary read-note-btn" data-post-id="0">
+              Read Technical Note
+            </button>
+          </div>
+
+          <figure class="browser-frame post-visual">
+            <div class="browser-chrome">
+              <div class="browser-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="browser-address">guardhire.ai/notes/hybrid-scoring</div>
+            </div>
+            <div class="post-graphic">
+              <div class="post-formula-card">
+                <span>Risk Formula</span>
+                <code>final_risk = min(ml_prob * 0.75 + rule_boost, 0.99)</code>
+              </div>
+              <div class="post-thresholds">
+                <span>&ge; 65% HIGH RISK</span>
+                <span>35–64% MEDIUM</span>
+                <span>&lt; 35% LOW RISK</span>
+              </div>
+            </div>
+          </figure>
+        </article>
+
+        <!-- Other Posts List -->
+        <div class="posts-list">
+          <article class="surface-card post-item">
+            <figure class="browser-frame post-thumb">
+              <div class="browser-chrome is-compact">
+                <div class="browser-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="browser-address">train_model.py</div>
+              </div>
+              <div class="thumb-canvas">
+                <span class="thumb-stat">15x</span>
+                <span class="thumb-caption">Local sample weight multiplier</span>
+              </div>
+            </figure>
+
+            <div class="post-item-body">
+              <span class="post-meta">Dataset &middot; Training</span>
+              <h3>Weighting Local Indian Scam Signals Alongside Kaggle Data</h3>
+              <p>
+                Repeating 12 curated Indian fake and genuine internship postings 15 times during
+                training teaches TF-IDF n-grams to recognize local company names and fee traps.
+              </p>
+              <button type="button" class="text-action read-note-btn" data-post-id="1">
+                Read note &rarr;
+              </button>
+            </div>
+          </article>
+
+          <article class="surface-card post-item">
+            <figure class="browser-frame post-thumb">
+              <div class="browser-chrome is-compact">
+                <div class="browser-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="browser-address">requirements.txt</div>
+              </div>
+              <div class="thumb-canvas">
+                <span class="thumb-stat">1.7 MB</span>
+                <span class="thumb-caption">Total pickled model footprint</span>
+              </div>
+            </figure>
+
+            <div class="post-item-body">
+              <span class="post-meta">Deployment &middot; Cloud</span>
+              <h3>Deploying Trained scikit-learn Pickles Safely on Streamlit Cloud</h3>
+              <p>
+                Pinning <code>scikit-learn==1.10.0</code> and excluding the 50 MB raw CSV via
+                <code>.gitignore</code> keeps deployments fast while ensuring clean unpickling.
+              </p>
+              <button type="button" class="text-action read-note-btn" data-post-id="2">
+                Read note &rarr;
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CLOSING -->
+    <section class="band closing-band" aria-labelledby="closing-heading">
+      <div class="container closing-wrap">
+        <div class="crimson-glow closing-glow" aria-hidden="true"></div>
+        <div class="surface-card closing-panel">
+          <h2 class="closing-heading" id="closing-heading">
+            Screen suspicious internship offers before sharing personal details
+          </h2>
+          <p class="closing-intro">
+            Deploy your own public instance on Streamlit Community Cloud in minutes or run
+            GuardHire AI straight from the GitHub repository.
+          </p>
+          <div class="closing-actions">
+            <a
+              class="btn btn-primary"
+              href="https://share.streamlit.io"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Deploy on Streamlit Cloud
+            </a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/Srilayan/AI-Buildfest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Clone on GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand-lockup" href="#top">
+            <svg
+              class="brand-mark"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 2L4 5.2V11.8C4 16.9 7.4 21.1 12 22.5C16.6 21.1 20 16.9 20 11.8V5.2L12 2Z"
+                stroke="currentColor"
+                stroke-width="1.75"
+              />
+              <path
+                d="M9 12.2L11.2 14.4L15.5 9.8"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="square"
+              />
+            </svg>
+            <span class="brand-name">GuardHire AI</span>
+          </a>
+          <p class="footer-summary">
+            Open-source fraudulent job and internship screening built with Python, scikit-learn,
+            and Streamlit.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul>
+            <li><a href="#features">Detection Layers</a></li>
+            <li><a href="#comparison">Model Comparison</a></li>
+            <li><a href="#download">Install &amp; Setup</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#blog">Engineering Notes</a></li>
+            <li>
+              <a
+                href="https://github.com/Srilayan/AI-Buildfest/blob/main/README.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Deployment Guide
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/Srilayan/AI-Buildfest/blob/main/requirements.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Dependencies
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Project</h4>
+          <ul>
+            <li>
+              <a
+                href="https://github.com/Srilayan/AI-Buildfest"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub Repository
+              </a>
+            </li>
+            <li>
+              <a href="https://share.streamlit.io" target="_blank" rel="noopener noreferrer">
+                Streamlit Cloud
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/Srilayan/AI-Buildfest/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                License
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-legal">
+          <span>&copy; 2026 GuardHire AI</span>
+          <span class="footer-note">
+            Note: Automated risk scores assist verification; always confirm offers via official
+            company career portals before sharing documents or paying fees.
+          </span>
+        </div>
+
+        <div class="footer-socials" aria-label="Project links">
+          <a
+            href="https://github.com/Srilayan/AI-Buildfest"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <a href="https://share.streamlit.io" target="_blank" rel="noopener noreferrer">
+            Streamlit
+          </a>
+          <a href="#download">CLI</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Accessible Technical Note Modal -->
+  <div class="note-modal" id="note-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="note-modal-backdrop" data-close-modal="true"></div>
+    <div class="surface-card note-modal-panel">
+      <div class="note-modal-head">
+        <span class="post-meta" id="modal-meta"></span>
+        <button type="button" class="btn btn-secondary modal-close" data-close-modal="true">
+          Close
+        </button>
+      </div>
+      <h3 id="modal-title"></h3>
+      <p id="modal-body"></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
