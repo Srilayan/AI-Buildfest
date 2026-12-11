@@ -51,7 +51,7 @@
   const RED_FLAG_PATTERNS = [
     [
       "Upfront Payment / Fee Request",
-      /(registration fee|registration charge|security deposit|pay rs|pay ₹|training fee|refundable deposit|processing fee)/gi,
+      /(?:registration|training|kit|training kit|joining|onboarding|application|verification|id card|processing|security|refundable)\s+(?:fees|fee|charges|charge|deposit)|(?:pay|deposit|send|transfer)\s+(?:rs\.?|inr|₹)\s*\d+|(?:fees|fee|charges|charge|deposit)\s+(?:of\s+)?(?:rs\.?|inr|₹)\s*\d+|pay\s+(?:rs\.?|₹)/gi,
     ],
     [
       "Unverified Messaging App Recruitment",
@@ -79,18 +79,13 @@
     registration: 2.2,
     deposit: 1.9,
     fee: 1.8,
+    charges: 1.6,
     refundable: 1.7,
     aadhar: 2.1,
     aadhaar: 2.1,
-    urgent: 1.2,
-    entry: 1.1,
-    needed: 1.0,
-    email: 0.9,
     payout: 1.7,
     guaranteed: 1.6,
     typing: 1.4,
-    mobile: 1.1,
-    gmail: 1.5,
   };
 
   function analyzeInBrowser(text) {
@@ -111,8 +106,38 @@
 
     const termScore = matchedTerms.reduce((acc, w) => acc + SUSPICIOUS_TERMS[w], 0);
     const mlProb = Math.min(0.998, 1 / (1 + Math.exp(-(termScore - 2.4))));
-    const ruleBoost = Math.min(triggeredFlags.length * 0.15, 0.45);
-    const finalRisk = Math.min(mlProb * 0.75 + ruleBoost, 0.99);
+
+    const flagWeights = {
+      "Upfront Payment / Fee Request": 0.25,
+      "Sensitive Personal Document Request": 0.25,
+      "Unrealistic Salary / Easy Money Claims": 0.18,
+      "Unverified Messaging App Recruitment": 0.15,
+    };
+    const otherFlagCount = triggeredFlags.filter(
+      ([label]) => label !== "Free / Non-Corporate Recruiter Email"
+    ).length;
+
+    let ruleBoost = 0;
+    for (const [label] of triggeredFlags) {
+      if (label === "Free / Non-Corporate Recruiter Email") {
+        ruleBoost += otherFlagCount > 0 ? 0.12 : 0.04;
+      } else {
+        ruleBoost += flagWeights[label] || 0.15;
+      }
+    }
+    ruleBoost = Math.min(ruleBoost, 0.55);
+
+    let finalRisk = Math.min(mlProb * 0.75 + ruleBoost, 0.99);
+
+    if (
+      triggeredFlags.some(
+        ([label]) =>
+          label === "Upfront Payment / Fee Request" ||
+          label === "Sensitive Personal Document Request"
+      )
+    ) {
+      finalRisk = Math.max(finalRisk, 0.45);
+    }
 
     let riskLevel = "LOW RISK";
     if (finalRisk >= 0.65) riskLevel = "HIGH RISK";
@@ -123,7 +148,7 @@
       ml_confidence: Number((mlProb * 100).toFixed(1)),
       risk_level: riskLevel,
       triggered_flags: triggeredFlags,
-      ml_keywords: matchedTerms,
+      ml_keywords: riskLevel === "LOW RISK" ? [] : matchedTerms,
       engine: "browser-fallback",
     };
   }
@@ -143,6 +168,50 @@
   const mlConfEl = document.getElementById("preview-ml-conf");
   const alertsEl = document.getElementById("preview-alerts");
   const keywordsEl = document.getElementById("preview-keywords");
+  const keywordsLabelEl = document.getElementById("preview-keywords-label");
+
+  // Focus detector input when jumping via #detector links
+  document.querySelectorAll('a[href="#detector"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      if (textareaEl) {
+        setTimeout(() => textareaEl.focus({ preventScroll: true }), 250);
+      }
+    });
+  });
+
+  function resetResults() {
+    if (riskScoreEl) {
+      riskScoreEl.textContent = "—";
+      riskScoreEl.classList.remove("is-danger", "is-warn", "is-safe");
+    }
+    if (riskLevelEl) {
+      riskLevelEl.textContent = "AWAITING INPUT";
+      riskLevelEl.classList.remove("is-danger", "is-warn", "is-safe");
+      riskLevelEl.classList.add("is-idle");
+    }
+    if (mlConfEl) {
+      mlConfEl.textContent = "—";
+    }
+    if (alertsEl) {
+      const strip = document.createElement("div");
+      strip.className = "alert-strip is-idle";
+      const strong = document.createElement("strong");
+      strong.textContent = "No posting analyzed yet.";
+      const span = document.createElement("span");
+      span.textContent =
+        "Paste a job or internship description or upload a text file, then click Analyze Posting.";
+      strip.append(strong, span);
+      alertsEl.replaceChildren(strip);
+    }
+    if (keywordsLabelEl) {
+      keywordsLabelEl.textContent = "Model Keyword Check";
+    }
+    if (keywordsEl) {
+      const chip = document.createElement("span");
+      chip.textContent = "awaiting scan";
+      keywordsEl.replaceChildren(chip);
+    }
+  }
 
   function setFeedback(message) {
     if (!feedbackEl) return;
@@ -171,7 +240,7 @@
 
     if (riskLevelEl) {
       riskLevelEl.textContent = result.risk_level;
-      riskLevelEl.classList.remove("is-danger", "is-warn", "is-safe");
+      riskLevelEl.classList.remove("is-danger", "is-warn", "is-safe", "is-idle");
       riskLevelEl.classList.add(toneClass);
     }
 
@@ -218,7 +287,10 @@
 
     if (keywordsEl) {
       const terms = result.ml_keywords || [];
-      if (terms.length > 0) {
+      if (result.risk_level !== "LOW RISK" && terms.length > 0) {
+        if (keywordsLabelEl) {
+          keywordsLabelEl.textContent = "Suspicious Words Flagged by Trained Model";
+        }
         keywordsEl.replaceChildren(
           ...terms.map((word) => {
             const chip = document.createElement("span");
@@ -227,8 +299,11 @@
           })
         );
       } else {
+        if (keywordsLabelEl) {
+          keywordsLabelEl.textContent = "Model Keyword Check";
+        }
         const emptyChip = document.createElement("span");
-        emptyChip.textContent = "none above threshold";
+        emptyChip.textContent = "no suspicious keywords flagged";
         keywordsEl.replaceChildren(emptyChip);
       }
     }
@@ -352,6 +427,7 @@
       }
       sampleTabs.forEach((t) => t.classList.remove("is-active"));
       setFeedback("");
+      resetResults();
       textareaEl.focus();
     });
   }

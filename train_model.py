@@ -56,6 +56,11 @@ indian_samples = pd.DataFrame([
         1,
     ),
     (
+        "Work from home internship earn 15000 weekly training kit charges of"
+        " Rs 299 apply before joining message on whatsapp",
+        1,
+    ),
+    (
         "Software Engineering Intern at Zoho Corporation Chennai"
         " proficiency in C C++ Java data structures algorithms 6 month"
         " onsite internship stipend 25000 per month",
@@ -87,6 +92,30 @@ indian_samples = pd.DataFrame([
     (
         "Embedded Systems Intern at Bosch Coimbatore C programming"
         " microcontrollers ARM Cortex technical interview and coding test",
+        0,
+    ),
+    (
+        "Office Receptionist at ABC Dental Clinic Pune fixed salary Rs 15000"
+        " per month onsite front desk appointment scheduling send resume to"
+        " abcdental.pune@gmail.com",
+        0,
+    ),
+    (
+        "Junior Accountant at Lakshmi Textiles Coimbatore Tally GST billing"
+        " and bookkeeping 9:30 AM to 6 PM onsite salary Rs 18000 per month"
+        " send resume to lakshmitextiles.cbe@gmail.com",
+        0,
+    ),
+    (
+        "Full-stack Developer at Indie Studio Bengaluru React Node.js"
+        " PostgreSQL stipend 20000 per month email portfolio to"
+        " founders.indiestudio@gmail.com",
+        0,
+    ),
+    (
+        "Sales Executive at Sri Murugan Traders Madurai field visits and"
+        " billing salary 16000 per month plus petrol allowance contact"
+        " murugantraders@gmail.com",
         0,
     ),
 ], columns=["combined_text", "fraudulent"])
