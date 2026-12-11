@@ -1,0 +1,11 @@
+# Large raw training dataset (not needed at runtime; app uses fraud_model.pkl)
+fake_job_postings.csv
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Streamlit secrets (never commit credentials)
+.streamlit/secrets.toml
