@@ -1,6 +1,8 @@
 # GuardHire AI - Fraudulent Job & Internship Detector
 
-A Streamlit web app that detects potentially fraudulent job and internship postings using a TF-IDF + calibrated `LinearSVC` model combined with rule-based red-flag checks.
+**Live Web App:** https://ai-buildfest.onrender.com
+
+A web application that detects potentially fraudulent job and internship postings using a TF-IDF + calibrated `LinearSVC` model combined with rule-based red-flag checks.
 
 ## Project Files
 
@@ -14,10 +16,12 @@ A Streamlit web app that detects potentially fraudulent job and internship posti
 
 ## Deploy Full Web Page on Render (Free Public URL)
 
+**Live URL:** https://ai-buildfest.onrender.com
+
 1. Go to [dashboard.render.com](https://dashboard.render.com) and sign in with GitHub.
 2. Click **New +** -> **Blueprint** (or **Web Service**) and connect `Srilayan/AI-Buildfest`.
 3. Render detects `render.yaml` and `Dockerfile` (Python 3.13, port `8000`, health check `/api/health`) and deploys `server.py`.
-4. Once live, open your public `https://<service-name>.onrender.com` URL to share the web page with anyone.
+4. Once live, anyone can open https://ai-buildfest.onrender.com to paste text or upload files for live fraud scoring.
 
 ## Deploy Streamlit UI to Streamlit Community Cloud
 
