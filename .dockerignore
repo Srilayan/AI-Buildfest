@@ -1,0 +1,6 @@
+.git
+__pycache__
+*.pyc
+.venv
+venv
+fake_job_postings.csv

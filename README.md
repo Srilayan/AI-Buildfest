@@ -4,13 +4,22 @@ A Streamlit web app that detects potentially fraudulent job and internship posti
 
 ## Project Files
 
+- `landing/` & `server.py` — Full web page frontend with text/file upload and `/api/analyze` backend
 - `app.py` — Streamlit web interface
 - `analyzer.py` — Risk scoring, red-flag regex checks, and suspicious keyword extraction
 - `train_model.py` — Model training script (uses `fake_job_postings.csv` locally)
 - `fraud_model.pkl` & `feature_weights.pkl` — Pre-trained model artifacts used by the live web app
-- `requirements.txt` — Pinned Python dependencies for Streamlit Community Cloud
+- `Dockerfile` & `render.yaml` — Docker/Render deployment config for the full web page
+- `requirements.txt` — Pinned Python dependencies
 
-## Deploy to Streamlit Community Cloud (Free Public URL)
+## Deploy Full Web Page on Render (Free Public URL)
+
+1. Go to [dashboard.render.com](https://dashboard.render.com) and sign in with GitHub.
+2. Click **New +** -> **Blueprint** (or **Web Service**) and connect `Srilayan/AI-Buildfest`.
+3. Render detects `render.yaml` and `Dockerfile` (Python 3.13, port `8000`, health check `/api/health`) and deploys `server.py`.
+4. Once live, open your public `https://<service-name>.onrender.com` URL to share the web page with anyone.
+
+## Deploy Streamlit UI to Streamlit Community Cloud
 
 1. Create a new GitHub repository (e.g. `guardhire-ai`).
 2. Push this folder (`E:\Anti Gravity\AI Buildfest`) to GitHub:

@@ -39,116 +39,349 @@
     });
   });
 
-  // Hero browser-frame interactive sample switcher (verified outputs from analyzer.py)
-  const samples = {
-    fake: {
-      input:
-        "Urgent Hiring! Work from home Data Entry Internship. Earn ₹3,500 daily with no experience needed. Contact HR on WhatsApp +91-9876543210 or email hr.hiring2026@gmail.com. Refundable registration fee of ₹499 required for ID creation.",
-      riskScore: "99.0%",
-      riskLevel: "HIGH RISK",
-      mlConf: "99.8%",
-      isDanger: true,
-      alerts: [
-        {
-          title: "Upfront Payment / Fee Request",
-          detail: "Found keywords: registration fee",
-          danger: true,
-        },
-        {
-          title: "Unverified Messaging App Recruitment",
-          detail: "Found keywords: whatsapp",
-          danger: true,
-        },
-        {
-          title: "Unrealistic Salary / Easy Money Claims",
-          detail: "Found keywords: no experience needed",
-          danger: true,
-        },
-        {
-          title: "Free / Non-Corporate Recruiter Email",
-          detail: "Found keywords: @gmail.com",
-          danger: true,
-        },
-      ],
-      keywords: ["earn", "daily", "entry", "whatsapp", "needed", "email"],
-    },
-    genuine: {
-      input:
-        "Biomedical & Software Engineering Intern at Zoho Corporation, Chennai. Requirements: Strong proficiency in C, C++, or Python, problem-solving, and data structures. 6-month onsite internship with a monthly stipend of ₹25,000. Apply via our official careers portal.",
-      riskScore: "1.0%",
-      riskLevel: "LOW RISK",
-      mlConf: "1.3%",
-      isDanger: false,
-      alerts: [
-        {
-          title: "No direct scam red flags detected in the text.",
-          detail: "Official portal application flow & clear technical scope verified.",
-          danger: false,
-        },
-      ],
-      keywords: ["apply", "engineering", "requirements"],
-    },
+  // Sample postings
+  const sampleTexts = {
+    fake:
+      "Urgent Hiring! Work from home Data Entry Internship. Earn ₹3,500 daily with no experience needed. Contact HR on WhatsApp +91-9876543210 or email hr.hiring2026@gmail.com. Refundable registration fee of ₹499 required for ID creation.",
+    genuine:
+      "Biomedical & Software Engineering Intern at Zoho Corporation, Chennai. Requirements: Strong proficiency in C, C++, or Python, problem-solving, and data structures. 6-month onsite internship with a monthly stipend of ₹25,000. Apply via our official careers portal.",
   };
 
+  // Exact RED_FLAG_PATTERNS from analyzer.py for offline/static fallback
+  const RED_FLAG_PATTERNS = [
+    [
+      "Upfront Payment / Fee Request",
+      /(registration fee|registration charge|security deposit|pay rs|pay ₹|training fee|refundable deposit|processing fee)/gi,
+    ],
+    [
+      "Unverified Messaging App Recruitment",
+      /(whatsapp|telegram|dm us|message on insta|wa\.me|t\.me)/gi,
+    ],
+    [
+      "Unrealistic Salary / Easy Money Claims",
+      /(earn daily|earn per day|no experience needed|guaranteed job|100% placement|part time earn|instant payout)/gi,
+    ],
+    [
+      "Sensitive Personal Document Request",
+      /(aadhar|aadhaar|pan card|bank account details|otp|upi pin)/gi,
+    ],
+    [
+      "Free / Non-Corporate Recruiter Email",
+      /(@gmail\.com|@yahoo\.com|@hotmail\.com|@outlook\.com)/gi,
+    ],
+  ];
+
+  const SUSPICIOUS_TERMS = {
+    earn: 2.1,
+    daily: 1.9,
+    whatsapp: 2.0,
+    telegram: 2.0,
+    registration: 2.2,
+    deposit: 1.9,
+    fee: 1.8,
+    refundable: 1.7,
+    aadhar: 2.1,
+    aadhaar: 2.1,
+    urgent: 1.2,
+    entry: 1.1,
+    needed: 1.0,
+    email: 0.9,
+    payout: 1.7,
+    guaranteed: 1.6,
+    typing: 1.4,
+    mobile: 1.1,
+    gmail: 1.5,
+  };
+
+  function analyzeInBrowser(text) {
+    const lower = text.toLowerCase();
+    const triggeredFlags = [];
+    for (const [label, regex] of RED_FLAG_PATTERNS) {
+      const rawMatches = lower.match(regex);
+      if (rawMatches && rawMatches.length > 0) {
+        triggeredFlags.push([label, Array.from(new Set(rawMatches))]);
+      }
+    }
+
+    const words = Array.from(new Set(lower.match(/\b[a-z]{3,}\b/g) || []));
+    const matchedTerms = words
+      .filter((w) => w in SUSPICIOUS_TERMS)
+      .sort((a, b) => SUSPICIOUS_TERMS[b] - SUSPICIOUS_TERMS[a])
+      .slice(0, 6);
+
+    const termScore = matchedTerms.reduce((acc, w) => acc + SUSPICIOUS_TERMS[w], 0);
+    const mlProb = Math.min(0.998, 1 / (1 + Math.exp(-(termScore - 2.4))));
+    const ruleBoost = Math.min(triggeredFlags.length * 0.15, 0.45);
+    const finalRisk = Math.min(mlProb * 0.75 + ruleBoost, 0.99);
+
+    let riskLevel = "LOW RISK";
+    if (finalRisk >= 0.65) riskLevel = "HIGH RISK";
+    else if (finalRisk >= 0.35) riskLevel = "MEDIUM RISK";
+
+    return {
+      risk_score: Number((finalRisk * 100).toFixed(1)),
+      ml_confidence: Number((mlProb * 100).toFixed(1)),
+      risk_level: riskLevel,
+      triggered_flags: triggeredFlags,
+      ml_keywords: matchedTerms,
+      engine: "browser-fallback",
+    };
+  }
+
+  const formEl = document.getElementById("analyzer-form");
+  const textareaEl = document.getElementById("preview-input-text");
+  const fileInputEl = document.getElementById("posting-file-input");
+  const dropZoneEl = document.getElementById("drop-zone");
+  const uploadStatusEl = document.getElementById("upload-status-text");
+  const clearBtnEl = document.getElementById("clear-input-btn");
+  const submitBtnEl = document.getElementById("analyze-submit-btn");
+  const feedbackEl = document.getElementById("preview-feedback");
+  const statusBadgeEl = document.getElementById("preview-status-badge");
   const sampleTabs = document.querySelectorAll(".sample-tab");
-  const inputBox = document.getElementById("preview-input-text");
   const riskScoreEl = document.getElementById("preview-risk-score");
   const riskLevelEl = document.getElementById("preview-risk-level");
   const mlConfEl = document.getElementById("preview-ml-conf");
   const alertsEl = document.getElementById("preview-alerts");
   const keywordsEl = document.getElementById("preview-keywords");
 
-  sampleTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const key = tab.getAttribute("data-sample");
-      const data = key ? samples[key] : null;
-      if (!data) return;
+  function setFeedback(message) {
+    if (!feedbackEl) return;
+    if (!message) {
+      feedbackEl.hidden = true;
+      feedbackEl.textContent = "";
+      return;
+    }
+    feedbackEl.textContent = message;
+    feedbackEl.hidden = false;
+  }
 
-      sampleTabs.forEach((t) => {
-        const active = t === tab;
-        t.classList.toggle("is-active", active);
-        t.setAttribute("aria-selected", String(active));
-      });
+  function renderResult(result) {
+    const toneClass =
+      result.risk_level === "HIGH RISK"
+        ? "is-danger"
+        : result.risk_level === "MEDIUM RISK"
+          ? "is-warn"
+          : "is-safe";
 
-      if (inputBox) inputBox.textContent = data.input;
-      if (riskScoreEl) {
-        riskScoreEl.textContent = data.riskScore;
-        riskScoreEl.classList.toggle("is-danger", data.isDanger);
-        riskScoreEl.classList.toggle("is-safe", !data.isDanger);
-      }
-      if (riskLevelEl) {
-        riskLevelEl.textContent = data.riskLevel;
-        riskLevelEl.classList.toggle("is-danger", data.isDanger);
-        riskLevelEl.classList.toggle("is-safe", !data.isDanger);
-      }
-      if (mlConfEl) mlConfEl.textContent = data.mlConf;
+    if (riskScoreEl) {
+      riskScoreEl.textContent = `${Number(result.risk_score).toFixed(1)}%`;
+      riskScoreEl.classList.remove("is-danger", "is-warn", "is-safe");
+      riskScoreEl.classList.add(toneClass);
+    }
 
-      if (alertsEl) {
+    if (riskLevelEl) {
+      riskLevelEl.textContent = result.risk_level;
+      riskLevelEl.classList.remove("is-danger", "is-warn", "is-safe");
+      riskLevelEl.classList.add(toneClass);
+    }
+
+    if (mlConfEl) {
+      mlConfEl.textContent = `${Number(result.ml_confidence).toFixed(1)}%`;
+    }
+
+    if (statusBadgeEl) {
+      statusBadgeEl.textContent =
+        result.engine === "python-ml"
+          ? "Active Engine: Python ML (LinearSVC)"
+          : "Active Engine: Browser Rule Engine";
+    }
+
+    if (alertsEl) {
+      const flags = result.triggered_flags || [];
+      if (flags.length > 0) {
         alertsEl.replaceChildren(
-          ...data.alerts.map((item) => {
+          ...flags.map(([label, matches]) => {
             const strip = document.createElement("div");
-            strip.className = `alert-strip ${item.danger ? "is-danger" : "is-safe"}`;
+            strip.className = "alert-strip is-danger";
             const strong = document.createElement("strong");
-            strong.textContent = item.title;
+            strong.textContent = label;
             const span = document.createElement("span");
-            span.textContent = item.detail;
+            span.textContent = `Found keywords: ${(matches || []).join(", ")}`;
             strip.append(strong, span);
             return strip;
           })
         );
+      } else {
+        const strip = document.createElement("div");
+        strip.className = "alert-strip is-safe";
+        const strong = document.createElement("strong");
+        strong.textContent = "No direct scam red flags detected in the text.";
+        const span = document.createElement("span");
+        span.textContent =
+          result.risk_level === "LOW RISK"
+            ? "No payment, personal document, or unverified messaging triggers matched."
+            : "Review ML confidence and verify employer domain before applying.";
+        strip.append(strong, span);
+        alertsEl.replaceChildren(strip);
       }
+    }
 
-      if (keywordsEl) {
+    if (keywordsEl) {
+      const terms = result.ml_keywords || [];
+      if (terms.length > 0) {
         keywordsEl.replaceChildren(
-          ...data.keywords.map((word) => {
+          ...terms.map((word) => {
             const chip = document.createElement("span");
             chip.textContent = word;
             return chip;
           })
         );
+      } else {
+        const emptyChip = document.createElement("span");
+        emptyChip.textContent = "none above threshold";
+        keywordsEl.replaceChildren(emptyChip);
       }
+    }
+  }
+
+  async function runAnalysis(rawText) {
+    const text = (rawText || "").trim();
+    if (!text) {
+      setFeedback("Please paste a job description or upload a text file before analyzing.");
+      return;
+    }
+    setFeedback("");
+
+    if (submitBtnEl) {
+      submitBtnEl.disabled = true;
+      submitBtnEl.textContent = "Analyzing...";
+    }
+
+    try {
+      let result = null;
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const response = await fetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+          });
+          if (response.ok) {
+            result = await response.json();
+          }
+        } catch {
+          // Backend not running on this origin; use browser fallback below
+        }
+      }
+
+      if (!result) {
+        result = analyzeInBrowser(text);
+      }
+      renderResult(result);
+    } finally {
+      if (submitBtnEl) {
+        submitBtnEl.disabled = false;
+        submitBtnEl.textContent = "Analyze Posting";
+      }
+    }
+  }
+
+  async function handleUploadedFile(file) {
+    if (!file) return;
+    const allowedExt = /\.(txt|md|csv|json|eml|log)$/i;
+    const isTextMime = file.type.startsWith("text/") || file.type === "application/json";
+
+    if (!isTextMime && !allowedExt.test(file.name)) {
+      setFeedback(
+        `Cannot read "${file.name}" directly in the browser. Please upload a .txt, .md, .csv, .eml, or .json file, or paste the job text above.`
+      );
+      return;
+    }
+
+    try {
+      const content = await file.text();
+      if (!content.trim()) {
+        setFeedback(`"${file.name}" is empty. Please choose a file with job posting text.`);
+        return;
+      }
+      if (textareaEl) {
+        textareaEl.value = content.slice(0, 50000);
+      }
+      if (uploadStatusEl) {
+        const sizeKb = (file.size / 1024).toFixed(1);
+        uploadStatusEl.textContent = `Loaded: ${file.name} (${sizeKb} KB)`;
+      }
+      sampleTabs.forEach((t) => t.classList.remove("is-active"));
+      await runAnalysis(content.slice(0, 50000));
+    } catch {
+      setFeedback(`Could not read "${file.name}". Please copy and paste its text instead.`);
+    }
+  }
+
+  if (formEl && textareaEl) {
+    formEl.addEventListener("submit", (event) => {
+      event.preventDefault();
+      runAnalysis(textareaEl.value);
+    });
+  }
+
+  if (fileInputEl) {
+    fileInputEl.addEventListener("change", () => {
+      const file = fileInputEl.files && fileInputEl.files[0];
+      if (file) handleUploadedFile(file);
+      fileInputEl.value = "";
+    });
+  }
+
+  if (dropZoneEl) {
+    ["dragenter", "dragover"].forEach((evt) => {
+      dropZoneEl.addEventListener(evt, (event) => {
+        event.preventDefault();
+        dropZoneEl.classList.add("is-dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((evt) => {
+      dropZoneEl.addEventListener(evt, (event) => {
+        event.preventDefault();
+        dropZoneEl.classList.remove("is-dragover");
+      });
+    });
+
+    dropZoneEl.addEventListener("drop", (event) => {
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (file) handleUploadedFile(file);
+    });
+  }
+
+  if (clearBtnEl && textareaEl) {
+    clearBtnEl.addEventListener("click", () => {
+      textareaEl.value = "";
+      if (uploadStatusEl) {
+        uploadStatusEl.textContent = "Drag & drop or choose a text file";
+      }
+      sampleTabs.forEach((t) => t.classList.remove("is-active"));
+      setFeedback("");
+      textareaEl.focus();
+    });
+  }
+
+  sampleTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.getAttribute("data-sample");
+      const text = key ? sampleTexts[key] : null;
+      if (!text || !textareaEl) return;
+
+      sampleTabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+      textareaEl.value = text;
+      if (uploadStatusEl) {
+        uploadStatusEl.textContent = `Preset loaded: ${key === "fake" ? "Fake Sample" : "Genuine Sample"}`;
+      }
+      runAnalysis(text);
     });
   });
+
+  // Check if Python ML backend is active on page load
+  if (window.location.protocol.startsWith("http") && statusBadgeEl) {
+    fetch("/api/health")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.status === "ok") {
+          statusBadgeEl.textContent = "Active Engine: Python ML (LinearSVC)";
+        }
+      })
+      .catch(() => {});
+  }
 
   // Blog technical notes modal
   const notes = [

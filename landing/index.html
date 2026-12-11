@@ -167,12 +167,10 @@
                 <span></span><span></span><span></span>
               </div>
               <div class="browser-address">guardhire.ai/app</div>
-              <div class="browser-tabs" role="tablist" aria-label="Sample preview states">
+              <div class="browser-tabs" aria-label="Load sample postings">
                 <button
                   type="button"
                   class="sample-tab is-active"
-                  role="tab"
-                  aria-selected="true"
                   data-sample="fake"
                 >
                   Fake Sample
@@ -180,8 +178,6 @@
                 <button
                   type="button"
                   class="sample-tab"
-                  role="tab"
-                  aria-selected="false"
                   data-sample="genuine"
                 >
                   Genuine Sample
@@ -192,15 +188,50 @@
             <div class="product-canvas" id="hero-product-ui">
               <div class="product-header">
                 <span class="product-title">GuardHire AI: Fraudulent Job &amp; Internship Detector</span>
-                <span class="product-badge" id="preview-status-badge">Active Model: LinearSVC</span>
+                <span class="product-badge" id="preview-status-badge">Active Engine: Ready</span>
               </div>
 
-              <div class="product-input-box" id="preview-input-text">
-                Urgent Hiring! Work from home Data Entry Internship. Earn ₹3,500 daily with no
-                experience needed. Contact HR on WhatsApp +91-9876543210 or email
-                hr.hiring2026@gmail.com. Refundable registration fee of ₹499 required for ID
-                creation.
-              </div>
+              <form class="product-form" id="analyzer-form" novalidate>
+                <div class="product-input-wrap" id="drop-zone">
+                  <label class="product-input-label" for="preview-input-text">
+                    Paste job / internship description or upload a text file (`.txt`, `.md`, `.csv`, `.eml`, `.json`)
+                  </label>
+                  <textarea
+                    class="product-textarea"
+                    id="preview-input-text"
+                    rows="4"
+                    placeholder="Paste any job description, internship offer, or WhatsApp recruitment message — or drag and drop a text file here..."
+                  >Urgent Hiring! Work from home Data Entry Internship. Earn ₹3,500 daily with no experience needed. Contact HR on WhatsApp +91-9876543210 or email hr.hiring2026@gmail.com. Refundable registration fee of ₹499 required for ID creation.</textarea>
+                </div>
+
+                <div class="product-toolbar">
+                  <div class="toolbar-left">
+                    <label class="btn btn-secondary btn-compact file-upload-label" for="posting-file-input">
+                      Upload File
+                    </label>
+                    <input
+                      type="file"
+                      id="posting-file-input"
+                      class="sr-only"
+                      accept=".txt,.md,.csv,.json,.eml,.log,text/*"
+                    />
+                    <span class="upload-status" id="upload-status-text">
+                      Drag &amp; drop or choose a text file
+                    </span>
+                  </div>
+
+                  <div class="toolbar-right">
+                    <button type="button" class="btn btn-secondary btn-compact" id="clear-input-btn">
+                      Clear
+                    </button>
+                    <button type="submit" class="btn btn-primary btn-compact" id="analyze-submit-btn">
+                      Analyze Posting
+                    </button>
+                  </div>
+                </div>
+
+                <p class="form-feedback" id="preview-feedback" role="status" aria-live="polite" hidden></p>
+              </form>
 
               <div class="product-metric-grid">
                 <div class="product-metric-card">
