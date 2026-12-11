@@ -309,8 +309,8 @@ with tab_notes:
     with note_cols[2]:
         st.markdown("**Live deployments**")
         st.caption(
-            "Runs both as a custom web app at https://ai-buildfest.onrender.com"
-            " and as a themed Streamlit dashboard via `app.py`."
+            "Website: https://ai-buildfest.onrender.com · Streamlit Web App:"
+            " https://ai-buildfest-ecrob4bah3rxn5mukvczvt.streamlit.app"
         )
 
 st.caption(

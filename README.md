@@ -1,6 +1,7 @@
 # GuardHire AI - Fraudulent Job & Internship Detector
 
-**Live Web App:** https://ai-buildfest.onrender.com
+- **Live Website (Render):** https://ai-buildfest.onrender.com
+- **Live Web App (Streamlit):** https://ai-buildfest-ecrob4bah3rxn5mukvczvt.streamlit.app
 
 A web application that detects potentially fraudulent job and internship postings using a TF-IDF + calibrated `LinearSVC` model combined with rule-based red-flag checks.
 
@@ -25,6 +26,8 @@ A web application that detects potentially fraudulent job and internship posting
 
 ## Deploy Streamlit UI to Streamlit Community Cloud
 
+**Live Web App URL:** https://ai-buildfest-ecrob4bah3rxn5mukvczvt.streamlit.app
+
 1. Create a new GitHub repository (e.g. `guardhire-ai`).
 2. Push this folder (`E:\Anti Gravity\AI Buildfest`) to GitHub:
    ```bash
@@ -32,10 +35,9 @@ A web application that detects potentially fraudulent job and internship posting
    git branch -M main
    git push -u origin main
    ```
-3. Go to [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
-4. Click **Create app** (or **New app**), select your repository and branch (`main`), and set **Main file path** to `app.py`.
-5. Under **Advanced settings**, choose **Python 3.13** (to match the trained `.pkl` artifacts), then click **Deploy**.
-6. Once deployed, Streamlit gives you a public `https://<your-app>.streamlit.app` URL that anyone can open.
+3. Open [Streamlit Community Cloud](https://ai-buildfest-ecrob4bah3rxn5mukvczvt.streamlit.app) or connect your repository (`Srilayan/AI-Buildfest`, branch `main`, main file `app.py`).
+4. Under **Advanced settings**, choose **Python 3.13** (to match the trained `.pkl` artifacts), then click **Deploy**.
+5. Once deployed, your Streamlit Web App is live at https://ai-buildfest-ecrob4bah3rxn5mukvczvt.streamlit.app.
 
 ## Run Locally
 
